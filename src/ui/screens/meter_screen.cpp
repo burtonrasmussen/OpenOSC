@@ -55,6 +55,7 @@ void MeterScreen::style(unsigned face, unsigned palette, const MeterAppearance &
     auto &elements = host_.elements();
     auto *panel = host_.meterPanel();
     lv_obj_set_style_bg_color(panel, lv_color_hex(look_.color(MeterRole::Background)), 0);
+    host_.chromeBackground(look_.color(MeterRole::Background));
     lv_obj_set_pos(panel, 0, ScreenLayout::Top); // The whole body: the soft keys draw their own cards over it.
     lv_obj_set_size(panel, 320, ScreenLayout::Body);
     lv_obj_set_hidden(panel, false);
@@ -70,7 +71,14 @@ void MeterScreen::style(unsigned face, unsigned palette, const MeterAppearance &
     host_.meterTrend().palette(look_);
     host_.dial().palette(look_);
     parameters.color = look_.color(MeterRole::CardSelection);
-    host_.parameters().palette(theme, parameters);
+    Theme cardTheme = theme;
+    cardTheme.background = look_.color(MeterRole::Background);
+    cardTheme.panel = look_.palette.panel;
+    cardTheme.grid = look_.palette.line;
+    cardTheme.foreground = look_.palette.ink;
+    cardTheme.muted = look_.palette.muted;
+    cardTheme.accent = parameters.color;
+    host_.parameters().palette(cardTheme, parameters);
     // An explicit Card text colours the selected card's text too (Card frame: only its frame);
     // Default keeps the theme's behaviour: the selected text in the frame's colour.
     host_.parameters().text(look_.text(MeterRole::CardText, parameters.font), look_.color(MeterRole::CardText),

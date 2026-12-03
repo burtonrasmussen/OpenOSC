@@ -5,10 +5,10 @@
 #include <cstdint>
 
 namespace openosc::ui {
-// The DMM's own colours: the body below the parameter cards (the status bar and cards keep the
-// global theme). Dark follows the theme, so the default DMM looks as before.
+// The DMM's own colours (body, top status bar background, and bottom soft-key cards).
+// Dark follows the global theme, so the default DMM looks as before.
 struct MeterPalette {
-    uint32_t background, ink, muted, accent, line, needle, alert;
+    uint32_t background = 0, ink = 0, muted = 0, accent = 0, line = 0, needle = 0, alert = 0, panel = 0;
 };
 // The reading's typeface: the largest of its sizes (up to the theme's size) in which the reading
 // fits, then the shared smaller numeric fonts.
