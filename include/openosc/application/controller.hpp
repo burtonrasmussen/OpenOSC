@@ -653,6 +653,7 @@ private:
     double lastMeterCharge_ = 0;
     dmm::Function meterSelecting() const;
     char lastMeterHoldWord_[16] = ""; // The hold mode's state pill word as last shown.
+    uint32_t lastMeterBarSequence_ = 0;
     const char *saveProblem_ = nullptr, *saveWarned_ = nullptr; // store(): the power-off save's volume, its notice.
     uint32_t saveCheckedAt_ = 0U - 60000U, saveWarnedAt_ = 0U - 600000U; // Due at once if changes wait from boot.
     bool saveShownPending_ = false; // The open Settings page's status line, as drawn.

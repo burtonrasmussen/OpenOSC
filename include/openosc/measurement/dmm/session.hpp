@@ -178,6 +178,12 @@ public:
         const Result *snapshot = detector_.captured();
         return snapshot ? *snapshot : shown_;
     }
+    // The reading for the bar graph and analog needle: stays live while Auto-Hold is active so the
+    // user can see probe lift (OL) and incoming readings settling while the main digits stay held.
+    const Result &barReading() const {
+        if (!frozen_ && detector_.active() && detector_.settings().mode == HoldMode::Auto) return shown_;
+        return displayed();
+    }
     // The hold mode's cycle (HoldDetector): configure (cancels it), arm, cancel, service.
     void configureHold(const HoldSettings &settings) { detector_.configure(settings); }
     bool armHold(uint64_t nowUs) { return detector_.arm(nowUs); }

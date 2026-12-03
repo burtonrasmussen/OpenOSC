@@ -17,6 +17,10 @@ const dmm::Result &shownReading(const dmm::Session &meter, dmm::Function selecti
     static const dmm::Result none{};
     return selecting != dmm::Function::Unknown ? none : meter.displayed();
 }
+const dmm::Result &barReading(const dmm::Session &meter, dmm::Function selecting) {
+    static const dmm::Result none{};
+    return selecting != dmm::Function::Unknown ? none : meter.barReading();
+}
 } // namespace
 // The function a running selection awaits, unless a HOLD keeps a reading.
 dmm::Function ApplicationController::meterSelecting() const {
@@ -190,7 +194,7 @@ void ApplicationController::displayData(uint32_t now) {
         uint32_t(now - meterBarAt_) >= 8) {
         meterBarAt_ = now;
         const auto &meter = data_.meter();
-        view_.multimeterBar(shownReading(meter, meterSelecting()), meter.status(data_.nowUs(),2000000), &meter.relative(), now);
+        view_.multimeterBar(barReading(meter, meterSelecting()), meter.status(data_.nowUs(),2000000), &meter.relative(), now);
     }
     if (state_.mode != MeasurementMode::Oscilloscope) readouts_.reset(data_); // Left the Scope: nothing kept.
     // The density map can take a new capture just before the ordinary 16 ms UI interval.
@@ -314,16 +318,18 @@ void ApplicationController::displayData(uint32_t now) {
         meterHoldWord(word, sizeof word);
         const auto selecting = meterSelecting(); // Its sign over an empty reading (shownReading).
         const double charge = meter.charge().coulombs(); // The charge remains live when the main digits are held.
-        if (dataRefresh_ || (selecting == dmm::Function::Unknown && lastMeterSequence_ != meter.displayed().sequence) || lastMeterSelecting_ != selecting ||
+        if (dataRefresh_ || (selecting == dmm::Function::Unknown && (lastMeterSequence_ != meter.displayed().sequence || lastMeterBarSequence_ != meter.barReading().sequence)) || lastMeterSelecting_ != selecting ||
             lastMeterHold_ != meter.holding() || lastMeterStatus_ != status || lastMeterCharge_ != charge) {
             const ui::MeterContext context{&meter.statistics(), &meter.history(), &meter.relative(), prefs_.meter.display,
                                           bool(prefs_.meter.statistics), prefs_.meter.shownFace(), prefs_.meter.shownPalette(),
                                           &prefs_.meter.shownAppearance(), word, bool(prefs_.meter.bar),
                                           data_.meterLogger().active() || data_.meterSession().recording(),
-                                          selecting, &meter.charge(), prefs_.meter.barUnit, prefs_.meter.largeReading, meter.trendTime(data_.nowUs())};
+                                          selecting, &meter.charge(), prefs_.meter.barUnit, prefs_.meter.largeReading, meter.trendTime(data_.nowUs()),
+                                          &barReading(meter, selecting)};
             view_.multimeter(shownReading(meter, selecting), meter.holding(), status, context);
             lastMeterSelecting_ = selecting;
             lastMeterSequence_ = meter.displayed().sequence;
+            lastMeterBarSequence_ = meter.barReading().sequence;
             lastMeterStatus_ = status;
             lastMeterHold_ = meter.holding();
             lastMeterCharge_ = charge;

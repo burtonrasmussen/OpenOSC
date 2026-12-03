@@ -22,5 +22,6 @@ struct MeterContext {
     bool showBarUnit = true; // The unit after the bar scale's last number (MeterBar::unit).
     bool largeReading = true;
     uint64_t nowUs = 0; // The packets' clock: the trend's window ends here.
+    const dmm::Result *barReading = nullptr; // Optional live reading for the bar/needle (null: use main reading).
 };
 } // namespace openosc::ui

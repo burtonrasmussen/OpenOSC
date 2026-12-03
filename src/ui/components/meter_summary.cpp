@@ -209,7 +209,8 @@ void MeterSummary::visible(bool value) {
     for (auto *label : {range_, reference_, relative_, secondary_}) lv_obj_set_hidden(label, !value || compact_); // Compact: on the dial.
 }
 void MeterSummary::update(const dmm::Result &result, const dmm::Statistics *statistics, uint32_t accent,
-                          double reference, bool relative, bool peerRelative, const char *charge, const char *primaryUnit) {
+                          double reference, bool relative, bool peerRelative, const char *charge, const char *primaryUnit,
+                          const dmm::Result *rangeResult) {
     const double offset = relative ? reference : 0;
     if (const auto resolution = dmm::Resolution::of(result); resolution.valid()) {
         resolution_ = resolution;
@@ -228,14 +229,15 @@ void MeterSummary::update(const dmm::Result &result, const dmm::Statistics *stat
         i18n::format<TextId::MeterRelativeReference>(text, sizeof text, value); changed |= Elements::setText(relative_, text);
     } else changed |= Elements::setText(relative_, peerRelative ? tr(TextId::MeterRelativeController) : "");
     // The range stays under REL: the reference has its own line.
+    const auto &rangeSource = rangeResult ? *rangeResult : result;
     if (temperature) changed |= Elements::setText(reference_, tr(TextId::Temperature));
-    else if (const auto *range = dmm::Ranges::current(result)) {
+    else if (const auto *range = dmm::Ranges::current(rangeSource)) {
         char value[32];
-        spaced(range->maximumSi, result.primary.quantity, value, sizeof value);
+        spaced(range->maximumSi, rangeSource.primary.quantity, value, sizeof value);
         changed |= Elements::setText(reference_, value); // "6.6 V" after AUTO / MANUAL.
     } else changed |= Elements::setText(reference_, "");
-    changed |= Elements::setText(range_, temperature ? "" : tr(result.range == dmm::RangeMode::Auto ? TextId::RangeAuto
-                                         : result.range == dmm::RangeMode::Manual ? TextId::RangeManual : TextId::RangeUnknown));
+    changed |= Elements::setText(range_, temperature ? "" : tr(rangeSource.range == dmm::RangeMode::Auto ? TextId::RangeAuto
+                                         : rangeSource.range == dmm::RangeMode::Manual ? TextId::RangeManual : TextId::RangeUnknown));
     if (changed) flowMeta();
     Elements::textColor(range_, accent);
     // The names stay while statistics are shown. An empty period or one for another quantity shows "--".
